@@ -1,0 +1,839 @@
+body {
+  background: #000;
+  color: #ffd166;
+  font-family: "Cairo", sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+
+.hidden {
+  display: none !important;
+}
+
+.center {
+  text-align: center;
+}
+
+
+#startScreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+
+
+#startScreen *:empty {
+  display: none !important;
+}
+
+.title {
+  font-size: 48px;
+  color: #ffd166;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  font-size: 18px;
+  color: #888;
+  margin-bottom: 20px;
+}
+
+
+.btn {
+  background: transparent;
+  color: #ffd166;
+  border: 2px solid #ffd166;
+  padding: 10px 25px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 18px;
+  margin-top: 15px;
+  transition: all 0.3s ease;
+}
+
+.btn:hover {
+  background: #ffd166;
+  color: #000;
+  box-shadow: 0 0 20px #ffd166;
+}
+
+.btn.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* preview & game canvas */
+#previewCanvas, #gameCanvas {
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+  background: #111;
+  display: block;
+  margin: 10px auto;
+}
+
+/* البازل */
+
+
+.piece {
+  width: 100px;
+  height: 100px;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  cursor: grab;
+  transition: 0.2s;
+  position: relative; /* مهم لتموضع ::after */
+}
+
+.piece.dragging {
+  opacity: 0.5;
+}
+
+
+.piece.incorrect::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 0, 0, 0.95);
+  pointer-events: none;
+  box-shadow: 0 0 20px rgba(255,0,0,0.6);
+}
+
+.info {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+
+.dialog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialog-content {
+  background: #222;
+  border: 2px solid #ffd166;
+  padding: 20px 40px;
+  border-radius: 15px;
+  color: #ffd166;
+  text-align: center;
+  animation: fadeIn 0.4s ease;
+}
+
+
+@keyframes fadeIn {
+  from {opacity: 0; transform: scale(0.9);}
+  to {opacity: 1; transform: scale(1);}
+}
+
+
+
+
+.skip-btn:hover {
+  background-color: gold;
+  color: black;
+}
+
+.level-title {
+  text-align: center;
+  color: gold;
+  font-size: 28px;
+  margin-bottom: 10px;
+  text-shadow: 0 0 8px #000;
+}
+
+.flash-effect {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, #ffd700 20%, transparent 80%);
+  opacity: 0;
+  z-index: 9998;
+  pointer-events: none;
+  animation: flashGold 0.6s ease-in-out;
+}
+
+@keyframes flashGold {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+    filter: blur(3px);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.05);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+    filter: blur(10px);
+  }
+}
+
+.particle {
+  position: fixed;
+  width: 4px;
+  height: 4px;
+  background: radial-gradient(circle, #ffd700 0%, rgba(255, 215, 0, 0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.8;
+  z-index: 9999;
+  animation: particleFloat 4.5s ease-out forwards;
+  filter: blur(1px);
+}
+
+@keyframes particleFloat {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--moveX), var(--moveY)) scale(0.3);
+    opacity: 0;
+  }
+}
+/* ✨ هالة ذهبية حوالين شعار NYX */
+@keyframes nyxGlow {
+  0% {
+    text-shadow: 0 0 0px #000, 0 0 0px #000;
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  50% {
+    text-shadow: 0 0 25px #ffd700, 0 0 50px #ffea00;
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    text-shadow: 0 0 10px #ffda44, 0 0 25px #ffd700;
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.nyx-intro {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: "Cairo", sans-serif;
+  font-size: 90px;
+  color: #ffd700;
+  font-weight: 900;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px #000;
+  opacity: 0;
+  z-index: 10000;
+  animation: nyxGlow 3.5s ease-in-out forwards;
+}
+
+@keyframes goldenStreak {
+  0% {
+    transform: translateX(-150%) rotate(15deg);
+    opacity: 0;
+    filter: blur(3px);
+  }
+  30% {
+    opacity: 1;
+    filter: blur(1px);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0.5px);
+  }
+  100% {
+    transform: translateX(150%) rotate(15deg);
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+.golden-streak {
+  position: fixed;
+  top: 50%;
+  left: -200px;
+  width: 250px;
+  height: 5px;
+  background: linear-gradient(90deg, transparent, #ffd700, #fff, transparent);
+  border-radius: 5px;
+  opacity: 0;
+  z-index: 9999;
+  animation: goldenStreak 2.3s ease-in-out forwards;
+}
+
+#nyxIntro {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #000 60%, #020202);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 99999;
+  animation: fadeOutIntro 2s ease-in-out 6.5s forwards;
+}
+
+
+
+
+
+.energy {
+  position: absolute;
+  width: 130%;
+  height: 130%;
+  background: conic-gradient(from 0deg, transparent 0%, rgba(255,215,0,0.2) 10%, transparent 20%);
+  animation: spinEnergy 6s linear infinite;
+  opacity: 0.2;
+}
+
+
+.flash {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(255,215,0,0.5) 0%, transparent 70%);
+  opacity: 0;
+  animation: flashPulse 2s ease-in-out 3s forwards;
+}
+
+
+.nyx-logo {
+  font-family: "Cairo", sans-serif;
+  font-size: 8rem;
+  font-weight: 900;
+  letter-spacing: 12px;
+  color: #ffdf70;
+  text-shadow: 0 0 30px #ffdf70, 0 0 60px #ffae00;
+  opacity: 0;
+  transform: scale(0.6);
+  animation: logoRise 3.5s ease-in-out 1.5s forwards;
+}
+
+
+@keyframes smokeSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.3); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes spinEnergy {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes flashPulse {
+  0% { opacity: 0; }
+  40% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+@keyframes logoRise {
+  0% { opacity: 0; transform: scale(0.6); filter: blur(10px); }
+  40% { opacity: 1; transform: scale(1.05); text-shadow: 0 0 80px #ffea8a; }
+  70% { transform: scale(1); }
+  100% { opacity: 1; }
+}
+@keyframes fadeOutIntro {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes goldenFire {
+  0% { background-position: 0% 50%; filter: brightness(1) saturate(1); }
+  50% { background-position: 100% 50%; filter: brightness(1.3) saturate(1.3); }
+  100% { background-position: 0% 50%; filter: brightness(1) saturate(1); }
+}
+body {
+  background: radial-gradient(circle at center, #1a0f00, #000 70%);
+  background-size: 400% 400%;
+  animation: goldenFire 10s ease-in-out infinite;
+  color: #ffd166;
+  font-family: "Cairo", sans-serif;
+  overflow: hidden;
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120%;
+  height: 120%;
+  background: radial-gradient(circle, rgba(255,215,0,0.15) 0%, transparent 70%);
+  animation: smokeMotion 30s linear infinite;
+  mix-blend-mode: overlay;
+  filter: blur(40px);
+}
+@keyframes smokeMotion {
+  0% { transform: translate(-10%, -10%) scale(1); opacity: 0.5; }
+  50% { transform: translate(10%, 10%) scale(1.2); opacity: 0.7; }
+  100% { transform: translate(-10%, -10%) scale(1); opacity: 0.5; }
+}
+
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.8) translateY(0); }
+  50% { opacity: 1; transform: scale(1.1) translateY(-10px); }
+}
+.sparkle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: gold;
+  border-radius: 50%;
+  box-shadow: 0 0 8px gold;
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+
+button, .btn {
+  background: linear-gradient(90deg, #000, #1a1a1a);
+  border: 2px solid #ffd166;
+  color: #ffd166;
+  font-weight: bold;
+  border-radius: 10px;
+  padding: 10px 25px;
+  text-transform: uppercase;
+  box-shadow: 0 0 25px rgba(255, 209, 102, 0.3);
+  transition: all 0.3s ease;
+}
+button:hover, .btn:hover {
+  box-shadow: 0 0 50px rgba(255, 209, 102, 0.8);
+  transform: scale(1.08);
+  letter-spacing: 1px;
+}
+
+/* نجوم متحركة طبقات */
+@keyframes moveStars { from { transform: translateY(0); } to { transform: translateY(-2000px); } }
+.star-layer {
+  position: fixed; top: 0; left: 0; width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(255,215,0,0.9) 1px, transparent 1px);
+  background-size: 3px 3px; opacity: 0.12; animation: moveStars 100s linear infinite;
+  z-index: 0; filter: blur(0.6px);
+}
+.star-layer.slow { animation: moveStars 180s linear infinite; opacity: 0.08; transform: scale(1.5); }
+.star-layer.fast { animation: moveStars 60s linear infinite; opacity: 0.18; transform: scale(0.8); }
+
+
+body, #startScreen, #puzzleView, #imageView { position: relative; z-index: 1; }
+
+.logo-nyx {
+  position: relative;
+  display: inline-block;
+  font-size: 72px;
+  font-weight: 900;
+  color: #ffd166;
+  letter-spacing: 6px;
+  text-shadow: 0 0 15px rgba(255, 204, 0, 0.6);
+  overflow: hidden;
+  animation: nyxFadeIn 1.5s ease forwards;
+}
+
+@keyframes nyxFadeIn {
+  0% { opacity: 0; transform: scale(0.8); filter: blur(5px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+.logo-nyx::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255,255,255,0.6),
+    transparent
+  );
+  transform: skewX(-25deg);
+  animation: shineEffect 5s ease-in-out infinite;
+}
+
+@keyframes shineEffect {
+  0% { left: -75%; }
+  20% { left: 125%; }
+  100% { left: 125%; }
+}
+
+.made-by {
+  font-size: 22px;
+  font-weight: 600;
+  color: #ffd166;
+  letter-spacing: 3px;
+  opacity: 0;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+  transform: translateY(20px);
+  animation: madeByAppear 2.5s ease forwards;
+  animation-delay: 2.2s; 
+}
+
+@keyframes madeByAppear {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+body {
+  background: radial-gradient(circle at center, #000 20%, #0b0b0b 70%, #000 100%);
+  color: #ffd166;
+  font-family: "Cairo", sans-serif;
+  margin: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+
+@keyframes goldenPulse {
+  0% { background: radial-gradient(circle, #111 0%, #000 100%); }
+  50% { background: radial-gradient(circle, #222 0%, #000 100%); }
+  100% { background: radial-gradient(circle, #111 0%, #000 100%); }
+}
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255,215,0,0.07) 0%, transparent 80%);
+  animation: goldenPulse 6s infinite ease-in-out;
+  pointer-events: none;
+}
+
+
+.logo-nyx {
+  font-size: 80px;
+  font-weight: 900;
+  letter-spacing: 8px;
+  color: #ffd166;
+  text-shadow: 
+    0 0 10px rgba(255,215,0,0.8),
+    0 0 20px rgba(255,215,0,0.5),
+    0 0 40px rgba(255,215,0,0.3);
+  opacity: 0;
+  transform: scale(0.8);
+  animation: nyxIntro 3s ease-out forwards;
+  z-index: 2;
+}
+@keyframes nyxIntro {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotateX(80deg);
+    filter: blur(10px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.1) rotateX(0deg);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+.made-by {
+  font-size: 22px;
+  font-weight: 600;
+  color: #ffd166;
+  letter-spacing: 4px;
+  opacity: 0;
+  text-shadow: 0 0 10px rgba(255,215,0,0.6);
+  transform: translateY(20px);
+  animation: madeByAppear 3s ease forwards;
+  animation-delay: 2.5s;
+}
+@keyframes madeByAppear {
+  0% { opacity: 0; transform: translateY(20px) scale(0.9); filter: blur(5px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+
+.btn {
+  background: linear-gradient(90deg, #111 0%, #222 50%, #111 100%);
+  color: #ffd166;
+  border: 2px solid #ffd166;
+  border-radius: 12px;
+  padding: 12px 30px;
+  font-size: 20px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 10px rgba(255,215,0,0.3);
+  z-index: 2;
+}
+.btn:hover {
+  background: #ffd166;
+  color: #000;
+  box-shadow: 0 0 25px rgba(255,215,0,0.8);
+  transform: scale(1.07);
+}
+
+
+@keyframes lightSweep {
+  0% { background-position: -150%; }
+  100% { background-position: 150%; }
+}
+.logo-nyx::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+  background-size: 200%;
+  animation: lightSweep 5s infinite linear;
+  mix-blend-mode: overlay;
+}
+
+@keyframes enterGame {
+  from { opacity: 0; transform: scale(0.9) rotateX(10deg); filter: blur(10px); }
+  to { opacity: 1; transform: scale(1) rotateX(0); filter: blur(0); }
+}
+.center {
+  animation: enterGame 1.2s ease-out;
+}
+
+
+#dialog:not(.hidden) {
+  animation: winPopup 0.8s ease-in-out forwards;
+}
+@keyframes winPopup {
+  0% { transform: scale(0.7); opacity: 0; filter: blur(8px); }
+  100% { transform: scale(1); opacity: 1; filter: blur(0); }
+}
+
+@keyframes goldOrbit {
+  0% { transform: rotate(0deg) translateX(80px) rotate(0deg); opacity: 0.8; }
+  50% { transform: rotate(180deg) translateX(80px) rotate(-180deg); opacity: 1; }
+  100% { transform: rotate(360deg) translateX(80px) rotate(-360deg); opacity: 0.8; }
+}
+
+.logo-nyx {
+  position: relative;
+  display: inline-block;
+  animation: nyxIntro 3s ease-out forwards;
+}
+
+.logo-nyx::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  background: radial-gradient(circle, #ffd166 0%, rgba(255,215,0,0.3) 70%, transparent 100%);
+  border-radius: 50%;
+  box-shadow: 0 0 20px rgba(255,215,0,0.8), 0 0 40px rgba(255,215,0,0.5);
+  animation: goldOrbit 6s linear infinite;
+  z-index: 3;
+}
+
+/* 💫 توهج خفيف بيلف في الخلفية حوالين اللوجو */
+@keyframes goldAura {
+  0%,100% { box-shadow: 0 0 30px rgba(255,215,0,0.4), inset 0 0 20px rgba(255,215,0,0.2); }
+  50% { box-shadow: 0 0 60px rgba(255,215,0,0.7), inset 0 0 35px rgba(255,215,0,0.3); }
+}
+.logo-nyx {
+  animation: nyxIntro 3s ease-out forwards, goldAura 4s ease-in-out infinite;
+}
+
+.visual-feed-extra {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100000; /* فوق كل الطبقات */
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* شبكة خفيفة متحركة */
+.visual-feed-extra .grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,215,102,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,215,102,0.02) 1px, transparent 1px);
+  background-size: calc(100% / var(--grid-cols, 24)) calc(100% / var(--grid-rows, 16));
+  opacity: calc(0.08 * var(--intensity, 1));
+  transform: translateZ(0);
+  filter: blur(calc(2px * var(--intensity,1)));
+  animation: gridDrift calc(16s / var(--intensity,1)) linear infinite;
+}
+
+
+/* ضجيج بسيط */
+.visual-feed-extra .noise {
+  position: absolute;
+  inset: 0;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><filter id="n"><feTurbulence baseFrequency="0.9" numOctaves="1" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.04" fill="black"/></svg>');
+  mix-blend-mode: overlay;
+  opacity: calc(0.6 * var(--intensity,1));
+  animation: noiseShift 8s linear infinite;
+}
+
+.visual-feed-extra.active { opacity: 1; }
+
+/* animations */
+@keyframes gridDrift {
+  0% { transform: translateY(0) translateX(0); }
+  50% { transform: translateY(-6%) translateX(3%); }
+  100% { transform: translateY(0) translateX(0); }
+}
+@keyframes pulseFade {
+  0% { opacity: 0.25; transform: translateY(0) scale(0.98); }
+  50% { opacity: 0.9; transform: translateY(-6px) scale(1.02); }
+  100% { opacity: 0.25; transform: translateY(0) scale(0.98); }
+}
+@keyframes noiseShift {
+  0% { background-position: 0 0; }
+  100% { background-position: 200% 200%; }
+}
+
+.after-intro-feed .gold-wave {
+  position: absolute;
+  width: 150%;
+  height: 150%;
+  top: -25%;
+  left: -25%;
+  background: radial-gradient(circle at 30% 50%, rgba(255,215,0,0.08), transparent 70%);
+  filter: blur(40px);
+  animation: goldWaveMove 14s ease-in-out infinite alternate;
+}
+
+@keyframes goldWaveMove {
+  0% { transform: translateX(-5%) translateY(-5%) scale(1); opacity: 0.6; }
+  50% { transform: translateX(5%) translateY(5%) scale(1.1); opacity: 0.9; }
+  100% { transform: translateX(-5%) translateY(-5%) scale(1); opacity: 0.6; }
+}
+
+#afterIntroFeed.active {
+  opacity: 1;
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 99998;
+  mix-blend-mode: screen;
+}
+#afterIntroFeed .fire {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 160%;
+  height: 120%;
+  transform: translateX(-50%);
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 120, 0, 0.1),
+    rgba(255, 200, 0, 0.25),
+    rgba(255, 80, 0, 0.2),
+    rgba(255, 120, 0, 0.15),
+    rgba(255, 200, 0, 0.25)
+  );
+  filter: blur(50px) saturate(2);
+  opacity: 0.25;
+  animation: fireFlow 8s linear infinite;
+}
+
+
+
+@keyframes fireFlow {
+  0% { transform: translateX(-50%) scale(1) rotate(0deg); opacity: 0.25; }
+  50% { transform: translateX(-50%) scale(1.2) rotate(180deg); opacity: 0.35; }
+  100% { transform: translateX(-50%) scale(1) rotate(360deg); opacity: 0.25; }
+}
+
+.after-intro-feed {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #000, #150a00 80%);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 2.5s ease-in-out;
+  z-index: 99;
+}
+.after-intro-feed.active {
+  opacity: 1;
+}
+ 
+.nyx-eyes {
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 80px;
+  z-index: 10; /* أقل من الزرار */
+  pointer-events: none; /* عشان ما تمنعش الضغط */
+}
+
+.eye {
+  width: 40px;
+  height: 20px;
+  background: radial-gradient(ellipse at center, #ffd700 0%, #ff6a00 70%, transparent 100%);
+  border-radius: 50%;
+  box-shadow: 
+    0 0 30px rgba(255, 200, 0, 0.8),
+    0 0 60px rgba(255, 150, 0, 0.6),
+    0 0 100px rgba(255, 100, 0, 0.4);
+  animation: eyeBlink 3s ease-in-out 2, eyeGlow 4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+/* رمشتين */
+@keyframes eyeBlink {
+  0%, 90%, 100% { transform: scaleY(1); opacity: 1; }
+  95% { transform: scaleY(0.1); opacity: 0.3; }
+}
+
+/* تأثير وهج متغير بسيط */
+@keyframes eyeGlow {
+  0% { filter: brightness(1); transform: scale(1); }
+  50% { filter: brightness(1.4); transform: scale(1.1); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
+
+.energy-pulse {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255,215,0,0.15) 0%, transparent 70%);
+  mix-blend-mode: screen;
+  filter: blur(40px);
+  opacity: 0;
+  animation: energyPulse 4s ease-in-out infinite;
+  z-index: 5;
+  pointer-events: none;
+}
+
+@keyframes energyPulse {
+  0%, 100% { opacity: 0.1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.08); }
+}

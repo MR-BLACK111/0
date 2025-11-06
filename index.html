@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NYX1337 - Level 1</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- شاشة البداية -->
+  <div id="startScreen" class="center">
+    <h1 class="title">NYX1337</h1>
+    <h3 class="subtitle">صنع من قبل BLACK</h3>
+    <button id="startBtn" class="btn">ابدأ اللعبة</button>
+  </div>
+
+  <!-- شاشة المعاينة -->
+  <div id="imageView" class="hidden center">
+    <h2 id="previewTitle">🔆 ركّز في الصورة - المستوى الأول</h2>
+    <canvas id="previewCanvas" width="720" height="480"></canvas>
+    <img id="previewImg" style="display:none" alt="preview">
+    <p>الوقت المتبقي: <span id="countdown">20</span> ثانية</p>
+    <button id="skipBtn" class="skip-btn">SKIP</button>
+  </div>
+
+  <!-- شاشة اللعبة -->
+  <div id="puzzleView" class="hidden center">
+    <h2 id="levelTitle">🧩 رتب الصورة</h2>
+    <canvas id="gameCanvas" width="720" height="480"></canvas>
+
+    <div class="info">
+      <p>المحاولات المتبقية: <span id="attempts">3</span></p>
+      <p>الوقت: <span id="puzzle-timer">90</span> ثانية</p>
+    </div>
+
+    <button id="finishBtn" class="btn">إنهاء</button>
+  </div>
+
+  <!-- نافذة الرسائل -->
+  <div id="dialog" class="dialog hidden">
+    <div class="dialog-content">
+      <h2 id="dialogTitle"></h2>
+      <p id="dialogMsg"></p>
+    </div>
+  </div>
+
+  <!-- ⚡️ انترو NYX -->
+  <div id="nyxIntro">
+    <div class="energy"></div>
+    <div class="flash"></div>
+    <div class="nyx-logo">NYX</div>
+    <div class="golden-streak meteor one"></div>
+    <div class="golden-streak meteor two"></div>
+    <div class="golden-streak meteor three"></div>
+  </div>
+
+  <!-- 🌌 خلفية النجوم -->
+  <div id="parallaxStage">
+    <div class="star-layer slow" data-depth="0.02"></div>
+    <div class="star-layer" data-depth="0.06"></div>
+    <div class="star-layer fast" data-depth="0.12"></div>
+  </div>
+
+  <!-- ✨ عناصر تغذية بصرية -->
+  <div class="visual-feed-extra" id="visualFeedExtra">
+    <div class="grid"></div>
+    <div class="chromatic"></div>
+    <div class="vignette"></div>
+    <div class="pulse"></div>
+    <div class="noise"></div>
+  </div>
+
+  <!-- 💫 تغذية بصرية بعد الانترو -->
+  <div class="after-intro-feed" id="afterIntroFeed">
+  <div class="fire"></div>
+  <div class="fire-smoke"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+  <div class="spark" style="--moveX:80px; --moveY:-220px; top:65%; left:30%; animation-delay:0s;"></div>
+  <div class="spark" style="--moveX:-90px; --moveY:-180px; top:70%; left:60%; animation-delay:1s;"></div>
+  <div class="spark" style="--moveX:120px; --moveY:-250px; top:80%; left:40%; animation-delay:2s;"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+</div>
+
+  <!-- 🌠 شهب متحركة -->
+  <div id="meteors">
+    <div class="golden-meteor one"></div>
+    <div class="golden-meteor two"></div>
+    <div class="golden-meteor three"></div>
+  </div>
+
+  <!-- ⚙️ اختيار المستوى -->
+  <select id="level" style="display:none;">
+    <option value="1" selected>1</option>
+  </select>
+
+  <!-- سكربت اللعبة -->
+  <script src="script.js"></script>
+
+  <!-- سكربت الانترو والهالة -->
+  <script>
+    window.addEventListener("load", () => {
+      const intro = document.getElementById("nyxIntro");
+      const afterIntro = document.getElementById("afterIntroFeed");
+
+      // بعد الانترو بـ7 ثواني
+      setTimeout(() => {
+        if (intro) intro.style.display = "none";
+        if (afterIntro) afterIntro.classList.add("active");
+
+        // تفعيل الهالة الذهبية ورا الماوس
+        const glow = document.getElementById("cursorGlow");
+        if (glow) {
+          document.addEventListener("mousemove", (e) => {
+            glow.style.left = `${e.clientX}px`;
+            glow.style.top = `${e.clientY}px`;
+          });
+        }
+      }, 7000);
+    });
+  </script>
+
+  <!-- سكربت بارالاكس للنجوم -->
+  <script>
+    const starLayers = document.querySelectorAll('.star-layer');
+    window.addEventListener('mousemove', (e) => {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const dx = (e.clientX - cx) / cx;
+      const dy = (e.clientY - cy) / cy;
+      starLayers.forEach(layer => {
+        const depth = parseFloat(layer.dataset.depth || 0.05);
+        const tx = -dx * 40 * depth;
+        const ty = -dy * 40 * depth;
+        layer.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+      });
+    });
+  </script>
+</body>
+</html>
